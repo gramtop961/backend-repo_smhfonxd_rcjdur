@@ -12,7 +12,7 @@ Model name is converted to lowercase for the collection name:
 """
 
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, List
 
 # Example schemas (replace with your own):
 
@@ -38,8 +38,27 @@ class Product(BaseModel):
     category: str = Field(..., description="Product category")
     in_stock: bool = Field(True, description="Whether product is in stock")
 
-# Add your own schemas here:
-# --------------------------------------------------
+# Multi-agent research assistant schemas
+
+class Document(BaseModel):
+    """
+    Documents collected by the research assistant
+    Collection name: "document"
+    """
+    source_type: str = Field(..., description="'url' or 'text'")
+    url: Optional[str] = Field(None, description="Source URL if provided")
+    content: str = Field(..., description="Raw text content")
+    summary: Optional[str] = Field(None, description="Short summary of the content")
+
+class Conversation(BaseModel):
+    """
+    Q/A conversations and agent steps
+    Collection name: "conversation"
+    """
+    question: str = Field(..., description="User's question")
+    answer: Optional[str] = Field(None, description="Final answer text")
+    steps: List[dict] = Field(default_factory=list, description="Agent reasoning steps")
+    sources: List[str] = Field(default_factory=list, description="IDs of documents used")
 
 # Note: The Flames database viewer will automatically:
 # 1. Read these schemas from GET /schema endpoint
